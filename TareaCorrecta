@@ -1,0 +1,174 @@
+using System;
+
+// Clase de empleado de la empresa
+class Empleado
+{
+    // Atributos del empleado
+    public string cedula;
+    public string nombre;
+    public int tipo;        // 1=Operario, 2=Tecnico, 3=Profesional
+    public double horas;
+    public double precioPorHora;
+
+    // Atributos calculados
+    public double salarioOrdinario;
+    public double aumento;
+    public double salarioBruto;
+    public double deduccionCCSS;
+    public double salarioNeto;
+
+    // Constructor
+    public Empleado(string cedula, string nombre, int tipo, double horas, double precioPorHora)
+    {
+        this.cedula       = cedula;
+        this.nombre       = nombre;
+        this.tipo         = tipo;
+        this.horas        = horas;
+        this.precioPorHora = precioPorHora;
+    }
+
+    // Metodo que calcula los valores salariales del empleado
+    public void calcularSalarios()
+    {
+        salarioOrdinario = horas * precioPorHora;
+
+        // Porcentage segun tipo de empleado
+        double porcentaje = 0;
+        if (tipo == 1)
+            porcentaje = 0.15;
+        else if (tipo == 2)
+            porcentaje = 0.10;
+        else if (tipo == 3)
+            porcentaje = 0.05;
+
+        aumento       = salarioOrdinario * porcentaje;
+        salarioBruto  = salarioOrdinario + aumento;
+        deduccionCCSS = salarioBruto * 0.0917;
+        salarioNeto   = salarioBruto - deduccionCCSS;
+    }
+
+    // Metodo para el nombre del tipo de empleado en texto 
+    public string obtenerNombreTipo()
+    {
+        if (tipo == 1) return "Operario";
+        if (tipo == 2) return "Tecnico";
+        return "Profesional";
+    }
+
+    // Metodo para mostrar los datos del empleado en consola
+    public void mostrarDatos()
+    {
+        Console.WriteLine("\n--- Detalle del Empleado ---");
+        Console.WriteLine("Cedula: "           + cedula);
+        Console.WriteLine("Nombre Empleado: "  + nombre);
+        Console.WriteLine("Tipo Empleado: "    + obtenerNombreTipo());
+        Console.WriteLine("Salario por Hora: " + precioPorHora.ToString("F2"));
+        Console.WriteLine("Cantidad de Horas: "+ horas.ToString("F2"));
+        Console.WriteLine("Salario Ordinario: "+ salarioOrdinario.ToString("F2"));
+        Console.WriteLine("Aumento: "          + aumento.ToString("F2"));
+        Console.WriteLine("Salario Bruto: "    + salarioBruto.ToString("F2"));
+        Console.WriteLine("Deduccion CCSS: "   + deduccionCCSS.ToString("F2"));
+        Console.WriteLine("Salario Neto: "     + salarioNeto.ToString("F2"));
+        Console.WriteLine("----------------------------");
+    }
+}
+
+// Clase que maneja las estats acumuladas de la empresa
+class Empresa
+{
+    // Contadores y acumulados por tipo de empleado
+    public int cantOperarios      = 0;
+    public int cantTecnicos       = 0;
+    public int cantProfesionales  = 0;
+
+    public double acumNetoOperarios     = 0;
+    public double acumNetoTecnicos      = 0;
+    public double acumNetoProfesionales = 0;
+
+    // Recibe un empleado ya calculado y acumula sus datos segun su tipo
+    public void registrarEmpleado(Empleado emp)
+    {
+        if (emp.tipo == 1)
+        {
+            cantOperarios++;
+            acumNetoOperarios += emp.salarioNeto;
+        }
+        else if (emp.tipo == 2)
+        {
+            cantTecnicos++;
+            acumNetoTecnicos += emp.salarioNeto;
+        }
+        else if (emp.tipo == 3)
+        {
+            cantProfesionales++;
+            acumNetoProfesionales += emp.salarioNeto;
+        }
+    }
+
+    // Metodo para mostrar las estats finales
+    public void mostrarEstadisticas()
+    {
+        Console.WriteLine("\n===== Estadisticas =====");
+
+        Console.WriteLine("\n1) Cantidad Empleados Tipo Operarios: " + cantOperarios);
+        Console.WriteLine("2) Acumulado Salario Neto Operarios: "   + acumNetoOperarios.ToString("F2"));
+        Console.WriteLine("3) Promedio Salario Neto Operarios: "    +
+            (cantOperarios > 0 ? (acumNetoOperarios / cantOperarios).ToString("F2") : "0.00"));
+
+        Console.WriteLine("\n4) Cantidad Empleados Tipo Tecnico: "   + cantTecnicos);
+        Console.WriteLine("5) Acumulado Salario Neto Tecnicos: "    + acumNetoTecnicos.ToString("F2"));
+        Console.WriteLine("6) Promedio Salario Neto Tecnicos: "     +
+            (cantTecnicos > 0 ? (acumNetoTecnicos / cantTecnicos).ToString("F2") : "0.00"));
+
+        Console.WriteLine("\n7) Cantidad Empleados Tipo Profesional: "+ cantProfesionales);
+        Console.WriteLine("8) Acumulado Salario Neto Profesionales: "+ acumNetoProfesionales.ToString("F2"));
+        Console.WriteLine("9) Promedio Salario Neto Profesionales: " +
+            (cantProfesionales > 0 ? (acumNetoProfesionales / cantProfesionales).ToString("F2") : "0.00"));
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        Empresa empresa = new Empresa();
+        string continuar = "S";
+
+        while (continuar.ToUpper() == "S")
+        {
+            // Lectura de datos del empleado
+            Console.Write("Cedula: ");
+            string cedula = Console.ReadLine();
+
+            Console.Write("Nombre del empleado: ");
+            string nombre = Console.ReadLine();
+
+            int tipo = 0;
+            while (tipo < 1 || tipo > 3)
+            {
+                Console.Write("Tipo de empleado (1-Operario, 2-Tecnico, 3-Profesional): ");
+                tipo = int.Parse(Console.ReadLine());
+            }
+
+            Console.Write("Cantidad de horas laboradas: ");
+            double horas = double.Parse(Console.ReadLine());
+
+            Console.Write("Precio por hora: ");
+            double precioPorHora = double.Parse(Console.ReadLine());
+
+            // Crea el objeto empleado, calcular y mostrar
+            Empleado emp = new Empleado(cedula, nombre, tipo, horas, precioPorHora);
+            emp.calcularSalarios();
+            emp.mostrarDatos();
+
+            // Registra en la empresa para las estats
+            empresa.registrarEmpleado(emp);
+
+            Console.Write("\n¿Desea registrar otro empleado? (S/N): ");
+            continuar = Console.ReadLine();
+        }
+
+        // Mostrar estats finales
+        empresa.mostrarEstadisticas();
+    }
+}
